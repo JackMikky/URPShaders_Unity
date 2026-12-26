@@ -80,7 +80,7 @@ Material:
     - _LensOffset: {r: 0.5, g: 0.5, b: 0, a: 0}
     - _Rate: {r: 0, g: 0.05, b: 0, a: 0}
     - _RedMoveDirection: {r: 0.5, g: -0.5, b: 0, a: 0}
-    - _Scale: {r: 2, g: 2, b: 0, a: 0}
+    - _Scale: {r: 3, g: 3, b: 0, a: 0}
     - _ShrinkDirection: {r: 1, g: 1, b: 0, a: 0}
     - _StretchDirection: {r: 1, g: 5, b: 0, a: 0}
     - _Vector2: {r: 0.5, g: 0.5, b: 0, a: 0}

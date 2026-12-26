@@ -46,7 +46,9 @@ Material:
     - _InsideRadius: 0.3
     - _OutsideRadius: 0.75
     - _Speed: 0.25
+    - _StarBrightness: 1.25
     - _StartSize: 0.185
+    - _UseSDF: 0
     - _density: 30
     - _rotate: 0.1
     m_Colors:
