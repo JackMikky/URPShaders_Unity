@@ -1,75 +1,124 @@
 using System;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(Camera))]
 public class FreeFlyCamera : MonoBehaviour
 {
-    Camera camera;
-    [SerializeField] bool useFreeCamera = false;
+    [SerializeField] private Camera mainCamera;
+    [SerializeField] private bool useFreeCamera = false;
+
     [Header("Mouse Movement")]
     [Range(0, 10)]
-    [SerializeField] float speed = 2;
-    float speedCash;
-    int maxSpeed = 100;
-    [SerializeField] float boostSpeed = 15;
+    [SerializeField] private float speed = 2;
+
+    private float speedCash;
+    private int maxSpeed = 100;
+    [SerializeField] private float boostSpeed = 15;
+
     [Tooltip("Scroll To Change BoostSpeed")]
-    [SerializeField] float scrollSensity = 0.5f;
+    [SerializeField] private float scrollSensity = 0.5f;
+
     [Space(10)]
     [Header("Mouse Rotation")]
     [Range(0, 10)]
-    [SerializeField] float X_RotateSensity = 2;
+    [SerializeField] private float X_RotateSensity = 2;
 
     [Range(0, 10)]
-    [SerializeField] float Y_RotateSensity = 2;
-    float x, y;
+    [SerializeField] private float Y_RotateSensity = 2;
+
+    private const float MouseDeltaScale = 0.1f;
+    private const float MinPitch = -89f;
+    private const float MaxPitch = 89f;
+
+    private float yaw;
+    private float pitch;
+    private bool skipFirstMouseDelta;
+    private bool wasUsingFreeCamera;
 
     private Action<bool> OnChangeToFreeCamera;
+
     private void Awake()
     {
-        camera = GetComponent<Camera>();
+        mainCamera = GetComponent<Camera>();
         speedCash = speed;
-        boostSpeed = Mathf.Lerp(0.1f,50, speed * 2.5f);
-        OnChangeToFreeCamera += MouseStateChange;
+        SyncAnglesFromTransform();
+        wasUsingFreeCamera = useFreeCamera;
+        skipFirstMouseDelta = useFreeCamera;
+
         OnChangeToFreeCamera += Scroll_ChangeSpeed;
         OnChangeToFreeCamera += BoostSpeed;
         OnChangeToFreeCamera += MouseRotation;
         OnChangeToFreeCamera += CameraMovement;
-        
-        Cursor.lockState = CursorLockMode.Locked;
+
+        if (useFreeCamera)
+        {
+            MouseStateChange(true);
+        }
     }
-    void LateUpdate()
+
+    private void LateUpdate()
     {
-        if (Input.GetKeyDown(KeyCode.Escape))
+        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
         {
             ExitFreeCamera();
         }
-        
+
+        if (useFreeCamera != wasUsingFreeCamera)
+        {
+            if (useFreeCamera)
+            {
+                SyncAnglesFromTransform();
+                skipFirstMouseDelta = true;
+            }
+
+            MouseStateChange(useFreeCamera);
+            wasUsingFreeCamera = useFreeCamera;
+        }
+
         if (useFreeCamera)
             OnChangeToFreeCamera?.Invoke(useFreeCamera);
     }
 
-    void MouseStateChange(bool useFreeCamera)
+    private void SyncAnglesFromTransform()
+    {
+        Vector3 euler = mainCamera.transform.localEulerAngles;
+        yaw = euler.y;
+        pitch = euler.x > 180f ? euler.x - 360f : euler.x;
+        pitch = Mathf.Clamp(pitch, MinPitch, MaxPitch);
+    }
+
+    private void MouseStateChange(bool useFreeCamera)
     {
         if (useFreeCamera)
             Cursor.lockState = CursorLockMode.Locked;
         else
             Cursor.lockState = CursorLockMode.Confined;
     }
-    void MouseRotation(bool useFreeCamera)
+
+    private void MouseRotation(bool useFreeCamera)
     {
         if (!useFreeCamera)
         {
             return;
         }
-         y = Input.GetAxis("Mouse X");
-         x = Input.GetAxis("Mouse Y");
-        var rotate = new Vector3(x * X_RotateSensity,-y*Y_RotateSensity,0);
-        camera.transform.eulerAngles = camera.transform.eulerAngles - rotate;
 
+        if (skipFirstMouseDelta)
+        {
+            skipFirstMouseDelta = false;
+            return;
+        }
+
+        Vector2 mouseDelta = Mouse.current != null ? Mouse.current.delta.ReadValue() : Vector2.zero;
+        yaw += mouseDelta.x * Y_RotateSensity * MouseDeltaScale;
+        pitch -= mouseDelta.y * X_RotateSensity * MouseDeltaScale;
+        pitch = Mathf.Clamp(pitch, MinPitch, MaxPitch);
+        mainCamera.transform.localRotation = Quaternion.Euler(pitch, yaw, 0f);
     }
-    void BoostSpeed(bool useFreeCammera)
+
+    private void BoostSpeed(bool useFreeCammera)
     {
-        if (Input.GetKey(KeyCode.LeftShift))
+        if (Keyboard.current != null && Keyboard.current.leftShiftKey.isPressed)
         {
             speed = boostSpeed;
         }
@@ -78,7 +127,8 @@ public class FreeFlyCamera : MonoBehaviour
             speed = speedCash;
         }
     }
-    void CameraMovement(bool useFreeCamera)
+
+    private void CameraMovement(bool useFreeCamera)
     {
         if (!useFreeCamera)
         {
@@ -86,65 +136,55 @@ public class FreeFlyCamera : MonoBehaviour
         }
 
         var forward_back = 0f;
-        if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow))
+        if (Keyboard.current != null && (Keyboard.current.wKey.isPressed || Keyboard.current.upArrowKey.isPressed))
         {
             forward_back += 1;
         }
-        else if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow))
+        else if (Keyboard.current != null && (Keyboard.current.sKey.isPressed || Keyboard.current.downArrowKey.isPressed))
         {
             forward_back -= 1;
         }
+
         var lft_right = 0f;
-        if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow))
+        if (Keyboard.current != null && (Keyboard.current.aKey.isPressed || Keyboard.current.leftArrowKey.isPressed))
         {
             lft_right -= 1;
         }
-        else if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow))
+        else if (Keyboard.current != null && (Keyboard.current.dKey.isPressed || Keyboard.current.rightArrowKey.isPressed))
         {
             lft_right += 1;
         }
 
         float Up_Down = 0f;
-        if (Input.GetKey(KeyCode.LeftControl))
+        if (Keyboard.current != null && Keyboard.current.leftCtrlKey.isPressed)
         {
             Up_Down += 1;
         }
-        else if (Input.GetKey(KeyCode.C))
+        else if (Keyboard.current != null && Keyboard.current.cKey.isPressed)
         {
             Up_Down -= 1;
         }
+
         Vector3 delta = new Vector3(lft_right, Up_Down, forward_back) * speed * Time.deltaTime;
-        camera.transform.localPosition += camera.transform.TransformDirection(delta);
+        mainCamera.transform.position += mainCamera.transform.TransformDirection(delta);
     }
 
-    void ExitFreeCamera()
+    private void ExitFreeCamera()
     {
         useFreeCamera = !useFreeCamera;
-        if (useFreeCamera == true)
-        {
-            Cursor.lockState = CursorLockMode.Locked;
-        }
-        else
-        {
-            Cursor.lockState = CursorLockMode.Confined;
-        }
     }
-    void Scroll_ChangeSpeed(bool useFreeCamera)
+
+    private void Scroll_ChangeSpeed(bool useFreeCamera)
     {
         if (!useFreeCamera)
         {
             return;
         }
-        if (Input.mouseScrollDelta.y > 0)
+
+        float scrollY = Mouse.current != null ? Mouse.current.scroll.ReadValue().y : 0f;
+        if (Mathf.Abs(scrollY) > Mathf.Epsilon)
         {
-            boostSpeed += scrollSensity * Input.mouseScrollDelta.y;
-            boostSpeed= Mathf.Clamp(boostSpeed, 0.1f, maxSpeed);
+            boostSpeed = Mathf.Clamp(boostSpeed + scrollSensity * Mathf.Sign(scrollY), 0.1f, maxSpeed);
         }
-        else if(Input.mouseScrollDelta.y < 0)
-        {
-            boostSpeed += scrollSensity * Input.mouseScrollDelta.y;
-            boostSpeed= Mathf.Clamp(boostSpeed,0.1f, maxSpeed);
-        }
-       
     }
 }
