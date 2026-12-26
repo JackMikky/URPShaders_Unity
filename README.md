@@ -47,6 +47,7 @@ Each effect under `Assets/Shaders/` provides both an HLSL shader and a Shader Gr
 | **Mosaic** | `Mosaic/Mosaic.shader` | `Mosaic_ShaderGraph.shadergraph` | Classic UV-quantized pixelation (`floor(uv * _Resolution) / _Resolution`) with `_UseMosaic` toggle. |
 | **Mosaic Blur** | `MosaicBlur/MosicBlur.shader` | `MosaicBlur.shadergraph` | Screen-space stochastic UV jitter blur (`Rand_float`) controlled by `_BlurRadius` and `_UseMosaic`. |
 | **Mosaic Tile** | `MosaicTile/MosaicTileCS.shader` | `MosaictTileSG.shadergraph` | Square tiled mosaic with procedural top/bottom bevel shading (`_NumTiles`, `_Threshhold`, `_EdgeColor`). |
+| **Star Mosaic** | — | `StarMosaic/StarMosaiSG.shadergraph` | Aspect-corrected 5-pointed star mosaic supporting both polar-angle (`StarMosaic.hlsl`) and exact reflection-folded SDF (`StarMosaicSDF.hlsl`) modes via `_UseSDF`. Configurable `_StartSize`, `_InsideRadius`, `_OutsideRadius`, `_density`, `_rotate`, `_AutoRotate`, `_Speed`, `_offset`, and `_StarBrightness`. |
 | **TV Color Mosaic** | `TVColorMosaic/TVMosaicEffectCS.shader` | `TVMosaicEffectSG.shadergraph` | Staggered RGB phosphor subpixel mask simulating CRT/TV screens. Configurable `_Resolution`, `_MosaicColorPos`, `_HorizontalSpace`, `_VerticalSpace`, optional sine animation (`_MovablePix_*`), and `_BlendAlpha`. |
 
 ## HLSL Function Libraries (`Assets/ShaderFunctionScripts/`)
@@ -57,6 +58,8 @@ Each effect under `Assets/Shaders/` provides both an HLSL shader and a Shader Gr
 | `HeartMosaic.hlsl` | `inHeart`, `HeartMosaic`, `CalcHeartCenter_float`, `InHeart_float`, `InHeart_half` | Implicit heart-shape test and grid-centered heart mosaic sampling for HLSL & Shader Graph. |
 | `Hex.hlsl` | `Hexagon_noise_float`, `HexDist_float`, `Hexa_float`, `HexGrid_float` | Hexagonal tiling, distance field, local UV, and cell index generation for Shader Graph Custom Function nodes. |
 | `MosicBlur.hlsl` | `Rand_float`, `MosaicBlur_float` | Hash-based pseudo-random generator and screen-space UV jitter offset. |
+| `StarMosaic.hlsl` | `inStar`, `inStar_float/half`, `starMosaic`, `starMosaic_float/half` | Polar-coordinate 5-pointed star mosaic with `fwidth` adaptive anti-aliasing and mip-0 cell sampling. |
+| `StarMosaicSDF.hlsl` | `sdStar5`, `sdStar5_float/half`, `starMosaicSDF`, `starMosaicSDF_float/half` | Exact Euclidean 5-pointed star SDF via pure vector reflection folding (no per-pixel trigonometry). |
 | `Character.hlsl`, `Fmod.hlsl`, `Rand.hlsl` | `character_float`, `Fmod_float`, `Rand_float` | Lightweight single-purpose Shader Graph Custom Function nodes. |
 
 ## Runtime C# Scripts (`Assets/ScriptsC#/`)
