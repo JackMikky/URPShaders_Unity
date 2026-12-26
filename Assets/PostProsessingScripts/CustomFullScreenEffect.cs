@@ -1,8 +1,7 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+
 public class CustomFullScreenEffect : ScriptableRendererFeature
 {
     public class BlitPass : ScriptableRenderPass
@@ -15,12 +14,14 @@ public class CustomFullScreenEffect : ScriptableRendererFeature
         private RenderTargetIdentifier source { get; set; }
         private RenderTargetIdentifier destination { get; set; }
 
-        RenderTargetHandle m_TemporaryColorTexture;
-        RenderTargetHandle m_DestinationTexture;
-        string m_ProfilerTag;
+        private RenderTargetHandle m_TemporaryColorTexture;
+        private RenderTargetHandle m_DestinationTexture;
+        private string m_ProfilerTag;
 
         private ScriptableRenderer renderer;
-        public BlitPass(RenderPassEvent renderPassEvent, BlitSettings settings, string tag) {
+
+        public BlitPass(RenderPassEvent renderPassEvent, BlitSettings settings, string tag)
+        {
             this.renderPassEvent = renderPassEvent;
             this.settings = settings;
             blitMaterial = settings.blitMaterial;
@@ -32,7 +33,7 @@ public class CustomFullScreenEffect : ScriptableRendererFeature
             }
         }
 
-        public void Setup(ScriptableRenderer  scriptableRenderer)
+        public void Setup(ScriptableRenderer scriptableRenderer)
         {
 #if UNITY_2020_2_OR_NEWER
             if (settings.requireDepthNormals)
@@ -41,6 +42,7 @@ public class CustomFullScreenEffect : ScriptableRendererFeature
             this.renderer = scriptableRenderer;
 #endif
         }
+
         public override void Execute(ScriptableRenderContext context, ref RenderingData renderingData)
         {
             CommandBuffer cmd = CommandBufferPool.Get(m_ProfilerTag);
@@ -105,6 +107,7 @@ public class CustomFullScreenEffect : ScriptableRendererFeature
             context.ExecuteCommandBuffer(cmd);
             CommandBufferPool.Release(cmd);
         }
+
         public override void FrameCleanup(CommandBuffer cmd)
         {
             if (settings.dstType == Target.TextureID)
@@ -118,7 +121,7 @@ public class CustomFullScreenEffect : ScriptableRendererFeature
         }
     }
 
-        [System.Serializable]
+    [System.Serializable]
     public class BlitSettings
     {
         public RenderPassEvent Event = RenderPassEvent.AfterRenderingOpaques;
@@ -141,6 +144,7 @@ public class CustomFullScreenEffect : ScriptableRendererFeature
 
         public bool canShowInSceneView = true;
     }
+
     public enum Target
     {
         CameraColor,
@@ -148,9 +152,9 @@ public class CustomFullScreenEffect : ScriptableRendererFeature
         RenderTextureObject
     }
 
-
     public BlitSettings settings = new BlitSettings();
     public BlitPass blitPass;
+
     public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)
     {
         if (renderingData.cameraData.isPreviewCamera) return;
@@ -191,6 +195,7 @@ public class CustomFullScreenEffect : ScriptableRendererFeature
         blitPass.Setup(renderer);
         renderer.EnqueuePass(blitPass);
     }
+
     public override void Create()
     {
         var passIndex = settings.blitMaterial != null ? settings.blitMaterial.passCount - 1 : 1;

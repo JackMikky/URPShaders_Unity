@@ -1,16 +1,16 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using static NoiseGenerator;
 
 public class Noise : MonoBehaviour
 {
-    Material _material { get; set; }
-    [SerializeField] float minTime;
-    [SerializeField] float maxTime;
-    [SerializeField] string ShaderPropertyReference;
-    [SerializeField] float Probability = 50;
-    [SerializeField] float intervalTime = 1f;
+    private Material _material { get; set; }
+    [SerializeField] private float minTime;
+    [SerializeField] private float maxTime;
+    [SerializeField] private string ShaderPropertyReference;
+    [SerializeField] private float Probability = 50;
+    [SerializeField] private float intervalTime = 1f;
+
     public void SetProps(NoiseProps noiseProps)
     {
         this._material = noiseProps._material;
@@ -20,7 +20,8 @@ public class Noise : MonoBehaviour
         this.Probability = noiseProps.Probability;
         this.intervalTime = noiseProps.intervalTime;
     }
-    bool CalculateProbability()
+
+    private bool CalculateProbability()
     {
         var r = Random.Range(0, 100f);
         if (r <= Probability)
@@ -50,6 +51,7 @@ public class Noise : MonoBehaviour
             }
         }
     }
+
     private void OnDestroy()
     {
         StopAllCoroutines();
